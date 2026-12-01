@@ -1,0 +1,7 @@
+# Поставка PIX Operator — в git не включаем (большой бинарный архив,
+# скачивается отдельно и кладётся рядом с install.sh)
+pixoperator-server-*-linux-x64.zip
+
+# Системные файлы
+Thumbs.db
+.DS_Store
