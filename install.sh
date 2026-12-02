@@ -190,14 +190,21 @@ log "Установка пакетов (postgresql, nginx, unzip, openssl, libic
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
 
-# Имя пакета libicu зависит от выпуска Ubuntu (libicu70/72/74/78...): берём актуальное
+# Имена пакетов зависят от выпуска Ubuntu (libicu70/74/78, libssl3/libssl3t64/libssl4):
+# берём актуальные из репозитория
 ICU_PKG="$(apt-cache pkgnames libicu 2>/dev/null | grep -E '^libicu[0-9]+$' | sort -V | tail -n 1 || true)"
+SSL_PKG="$(apt-cache pkgnames libssl 2>/dev/null | grep -E '^libssl[0-9]+(\.[0-9]+)?(t64)?$' | sort -V | tail -n 1 || true)"
 
-apt-get install -y -qq postgresql nginx unzip openssl curl ${ICU_PKG:+$ICU_PKG}
+apt-get install -y -qq postgresql nginx unzip openssl curl ${ICU_PKG:+$ICU_PKG} ${SSL_PKG:+$SSL_PKG}
+ldconfig
 
 # Системные библиотеки .NET: ICU и OpenSSL
-ldconfig -p | grep -q libicuuc || die "Не найдена libicuuc — установите libicu из репозитория"
-ldconfig -p | grep -q libssl  || die "Не найдена libssl — установите libssl из репозитория"
+if ! ldconfig -p | grep -q libicuuc && ! compgen -G "/usr/lib/x86_64-linux-gnu/libicuuc.so.*" >/dev/null; then
+    die "Не найдена libicuuc — установите пакет libicu из репозитория"
+fi
+if ! ldconfig -p | grep -q 'libssl\.so' && ! compgen -G "/usr/lib/x86_64-linux-gnu/libssl.so.*" >/dev/null; then
+    die "Не найдена libssl — установите пакет libssl из репозитория"
+fi
 ok "Зависимости на месте."
 
 # ---------------------------------------------------------------------------
